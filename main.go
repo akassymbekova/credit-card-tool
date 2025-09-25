@@ -1,25 +1,19 @@
 package main
 
-// import (
-//     "fmt"
-// )
+import (
+	"fmt"
+	"os"
+)
 
-func luhnAlgorithm(cardNumber string) bool {
-    total := 0
-    isSecondDigit := false
-
-    for i := len(cardNumber) - 1; i >= 0; i-- {
-        digit := int(cardNumber[i] - '0')
-
-        if isSecondDigit {
-            digit *= 2
-            if digit > 9 {
-                digit -= 9
-            }
-        }
-
-        total += digit
-        isSecondDigit = !isSecondDigit
-    }
-    return total%10 == 0
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Println("usage: creditcard <number>")
+		return
+	}
+	num := os.Args[1]
+	if luhnValid(num) {
+		fmt.Println("OK")
+	} else {
+		fmt.Println("INCORRECT")
+	}
 }
