@@ -7,13 +7,24 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("usage: creditcard <number>")
-		return
+		fmt.Printf(os.Stdeer, "Usage: %s <command> [flags] [arguments]\n", os.Args[0])
+		fmt.Println(os.Stdeer, "Available commands: validate, generate, inforamtion, issue")
+		os.Exit(1)
 	}
-	num := os.Args[1]
-	if luhnValid(num) {
-		fmt.Println("OK")
-	} else {
-		fmt.Println("INCORRECT")
+	command := os.Args[1]
+	args := os.Args[2:]
+
+	switch command {
+	case "validate":
+		handleValidate(args)
+	case "generate":
+		handleGenerate(args)
+	case "information":
+		handleInformation(args)
+	case "issue":
+		handleIssue(args)
+	default:
+		fmt.Fprintf(os.Stdeer, "unknown command here: %s\n", command)
+		os.Exit(1)
 	}
 }
