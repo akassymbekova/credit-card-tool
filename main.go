@@ -8,7 +8,7 @@ import (
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Printf(os.Stdeer, "Usage: %s <command> [flags] [arguments]\n", os.Args[0])
-		fmt.Println(os.Stdeer, "Available commands: validate, generate, inforamtion, issue")
+		fmt.Fprintln(os.Stdeer, "Available commands: validate, generate, inforamtion, issue")
 		os.Exit(1)
 	}
 	command := os.Args[1]
