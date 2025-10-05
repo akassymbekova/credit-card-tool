@@ -44,6 +44,31 @@ func validateFromStdin() {
 	validateNumbers(numbers)
 }
 
+func hasValidBrandPrefix(number string) bool {
+	if len(number) < 2 {
+		return false
+	}
+
+	if strings.HasPrefix(number, "4") && (len(number) == 13 || len(number) == 16) {
+		return true
+	}
+
+	if len(number) == 16 {
+		if strings.HasPrefix(number, "51") || strings.HasPrefix(number, "52") ||
+			strings.HasPrefix(number, "53") || strings.HasPrefix(number, "54") ||
+			strings.HasPrefix(number, "55") {
+			return true
+		}
+	}
+
+	if len(number) == 15 {
+		if strings.HasPrefix(number, "34") || strings.HasPrefix(number, "37") {
+			return true
+		}
+	}
+	return false
+}
+
 func validateNumbers(numbers []string) {
 	allValid := true
 
@@ -55,7 +80,21 @@ func validateNumbers(numbers []string) {
 			continue
 		}
 
+		number = strings.ReplaceAll(number, " ", "")
+
 		if len(number) < 13 || len(number) > 16 {
+			fmt.Fprintf(os.Stderr, "INCORRECT\n")
+			allValid = false
+			continue
+		}
+
+		if isAllZeros(number) {
+			fmt.Fprintf(os.Stderr, "INCORRECT\n")
+			allValid = false
+			continue
+		}
+
+		if !hasValidBrandPrefix(number) {
 			fmt.Fprintf(os.Stderr, "INCORRECT\n")
 			allValid = false
 			continue
@@ -87,4 +126,13 @@ func validateNumbers(numbers []string) {
 	if !allValid {
 		os.Exit(1)
 	}
+}
+
+func isAllZeros(s string) bool {
+	for _, ch := range s {
+		if ch != '0' {
+			return false
+		}
+	}
+	return true
 }
