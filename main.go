@@ -24,7 +24,7 @@ func main() {
 	case "generate":
 		generateCommand(os.Args[2:])
 	case "information":
-		fmt.Println("Information")
+		informationCommand(os.Args[2:])
 	case "issue":
 		fmt.Println("Issue")
 	default:
@@ -215,3 +215,50 @@ func generateValidNumbers(pattern string) []string {
 	}
 	return validNumbers
 }
+
+func informationCommand(args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: Missing required argumants")
+		os.Exit(1)
+	}
+
+	brandsFile := ""
+	issuersFile := ""
+	useStdin := false
+	var numbers []string
+
+	for i := 0; i < len(args); i++ {
+		if strings.HasPrefix(args[i], "--brands=") {
+			brandsFile = strings.TrimPrefix(args[i], "--brands=")
+		} else if strings.HasPrefix(args[i], "--issuers=") {
+			issuersFile = strings.TrimPrefix(args[i], "--issuers=")
+		} else if args[i] == "--stdin" {
+			useStdin = true
+		} else {
+			numbers = append(numbers, args[i])
+		}
+	}
+
+	if brandsFile == "" || issuersFile == "" {
+		fmt.Fprintln(os.Stderr, "Error: Both --brands and --issuers are required")
+		os.Exit(1)
+	}
+
+	if useStdin {
+		stdinNumbers := readFromStdin()
+		numbers = append(numbers, stdinNumbers)
+	}
+
+	if len(numbers) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: No card numbers provided")
+		os.Exit(1)
+	}
+
+	brands := loadBrands(brandsFile)
+	issuers := loadIssuers(issuersFile)
+
+	for _, number := range numbers {
+		printCardInformation(number, brands, issuers)
+	}
+}
+
