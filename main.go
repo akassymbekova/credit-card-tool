@@ -96,12 +96,14 @@ func validateNumbers(numbers []string) {
 	allValid := true
 
 	for _, number := range numbers {
-		number = strings.TrimSpace(number) // it will remove any extra spaces or newlines
+		number = strings.TrimSpace(number)
 		if number == "" {
+			fmt.Fprintf(os.Stderr, "INCORRECT\n")
+			allValid = false
 			continue
 		}
 
-		if len(number) < 13 {
+		if len(number) < 13 || len(number) > 16 {
 			fmt.Fprintf(os.Stderr, "INCORRECT\n")
 			allValid = false
 			continue
@@ -171,27 +173,32 @@ func generateCommand(args []string) {
 
 func isValidPattern(pattern string) bool {
 	asteriskCount := 0
-	seenAsterisk := false
+	firstAsteriskIndex := -1
 
 	for i, ch := range pattern {
 		if ch == '*' {
 			asteriskCount++
-			seenAsterisk = true
-
-			if i < len(pattern)-1 {
-				for j := i + 1; j < len(pattern); j++ {
-					if pattern[j] != '*' {
-						return false
-					}
-				}
+			if firstAsteriskIndex == -1 {
+				firstAsteriskIndex = i
 			}
 		} else if ch < '0' || ch > '9' {
 			return false
-		} else if seenAsterisk {
-			return false
 		}
 	}
-	return asteriskCount > 0 && asteriskCount <= 4
+
+	if asteriskCount < 1 || asteriskCount > 4 {
+		return false
+	}
+
+	if firstAsteriskIndex+asteriskCount != len(pattern) {
+		return false
+	}
+
+	if len(pattern) < 13 {
+		return false
+	}
+
+	return true
 }
 
 func generateValidNumbers(pattern string) []string {
