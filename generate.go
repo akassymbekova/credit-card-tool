@@ -21,6 +21,13 @@ func generateCommand(args []string) {
 		pattern = args[1]
 	}
 
+	if strings.Contains(pattern, "* ") || strings.Contains(pattern, " *") {
+		fmt.Fprintln(os.Stderr, "Error: Spaces between asterisks are not allowed")
+		os.Exit(1)
+	}
+
+	pattern = strings.ReplaceAll(pattern, " ", "")
+
 	if !isValidPattern(pattern) {
 		os.Exit(1)
 	}
