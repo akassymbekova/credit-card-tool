@@ -17,7 +17,6 @@ type Issuer struct {
 	Prefix string
 }
 
-
 func informationCommand(args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Missing required arguments")
