@@ -7,9 +7,20 @@ import (
 	"strings"
 )
 
+type Brand struct {
+	Name   string
+	Prefix string
+}
+
+type Issuer struct {
+	Name   string
+	Prefix string
+}
+
+
 func informationCommand(args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "Error: Missing required argumants")
+		fmt.Fprintln(os.Stderr, "Error: Missing required arguments")
 		os.Exit(1)
 	}
 
@@ -66,16 +77,6 @@ func readFromStdin() []string {
 	return numbers
 }
 
-type Brand struct {
-	Name   string
-	Prefix string
-}
-
-type Issuer struct {
-	Name   string
-	Prefix string
-}
-
 func loadBrands(filename string) []Brand {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -109,7 +110,7 @@ func loadBrands(filename string) []Brand {
 func loadIssuers(filename string) []Issuer {
 	file, err := os.Open(filename)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error openeing issuers file: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error opening issuers file: %v\n", err)
 		os.Exit(1)
 	}
 	defer file.Close()

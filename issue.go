@@ -75,43 +75,35 @@ func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
 		fullPrefix := issuerPrefix
 
 		if !strings.HasPrefix(issuerPrefix, brandPrefix) {
-			fullPrefix = brandPrefix + issuerPrefix
+			fullPrefix = issuerPrefix
 		}
 
 		if len(fullPrefix) > 15 {
 			fullPrefix = fullPrefix[:15]
 		}
 
-		randomLength := 16 - len(fullPrefix) - 1
+		randomLength := 15 - len(fullPrefix)
 		if randomLength < 0 {
-			continue
+			randomLength = 0
 		}
 
 		randomDigits := generateRandomDigits(randomLength)
 		numberWithoutCheck := fullPrefix + randomDigits
+
+		if len(numberWithoutCheck) < 15 {
+			paddingNeeded := 15 - len(numberWithoutCheck)
+			numberWithoutCheck += generateRandomDigits(paddingNeeded)
+		}
+
 		checkDigit := calculateLuhnCheckDigit(numberWithoutCheck)
 		fullNumber := numberWithoutCheck + checkDigit
 
-		if LuhnCheck(fullNumber) {
+		if LuhnCheck(fullNumber) && len(fullNumber) == 16 && strings.HasPrefix(fullNumber, brandPrefix) {
 			return fullNumber
 		}
 	}
 
 	return ""
-}
-
-func removeOverlap(prefix string) string {
-	if len(prefix) < 2 {
-		return prefix
-	}
-
-	result := string(prefix[0])
-	for i := 1; i < len(prefix); i++ {
-		if prefix[i] != prefix[i-1] {
-			result += string(prefix[i])
-		}
-	}
-	return result
 }
 
 func generateRandomDigits(length int) string {
