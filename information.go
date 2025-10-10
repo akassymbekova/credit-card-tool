@@ -58,8 +58,11 @@ func informationCommand(args []string) {
 	brands := loadBrands(brandsFile)
 	issuers := loadIssuers(issuersFile)
 
-	for _, number := range numbers {
+	for i, number := range numbers {
 		printCardInformation(number, brands, issuers)
+		if i != len(numbers)-1 {
+			fmt.Println()
+		}
 	}
 }
 
