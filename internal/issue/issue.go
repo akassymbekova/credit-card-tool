@@ -1,6 +1,8 @@
-package main
+package issue
 
 import (
+	"creditcard/internal/information"
+	"creditcard/internal/utils"
 	"fmt"
 	"math/rand"
 	"os"
@@ -8,7 +10,7 @@ import (
 	"strings"
 )
 
-func issueCommand(args []string) {
+func IssueCommand(args []string) {
 	if len(args) == 0 {
 		os.Exit(1)
 	}
@@ -34,8 +36,8 @@ func issueCommand(args []string) {
 		os.Exit(1)
 	}
 
-	brands := loadBrands(brandsFile)
-	issuers := loadIssuers(issuersFile)
+	brands := information.LoadBrands(brandsFile)
+	issuers := information.LoadIssuers(issuersFile)
 
 	brandPrefix := findBrandPrefix(brandName, brands)
 	issuerPrefix := findIssuerPrefix(issuerName, issuers)
@@ -52,7 +54,7 @@ func issueCommand(args []string) {
 	fmt.Println(cardNumber)
 }
 
-func findBrandPrefix(brandName string, brands []Brand) string {
+func findBrandPrefix(brandName string, brands []information.Brand) string {
 	for _, brand := range brands {
 		if brand.Name == brandName {
 			return brand.Prefix
@@ -61,7 +63,7 @@ func findBrandPrefix(brandName string, brands []Brand) string {
 	return ""
 }
 
-func findIssuerPrefix(issuerName string, issuers []Issuer) string {
+func findIssuerPrefix(issuerName string, issuers []information.Issuer) string {
 	for _, issuer := range issuers {
 		if issuer.Name == issuerName {
 			return issuer.Prefix
@@ -98,7 +100,7 @@ func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
 		checkDigit := calculateLuhnCheckDigit(numberWithoutCheck)
 		fullNumber := numberWithoutCheck + checkDigit
 
-		if LuhnCheck(fullNumber) && len(fullNumber) == 16 && strings.HasPrefix(fullNumber, brandPrefix) {
+		if utils.LuhnCheck(fullNumber) && len(fullNumber) == 16 && strings.HasPrefix(fullNumber, brandPrefix) {
 			return fullNumber
 		}
 	}

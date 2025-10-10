@@ -1,7 +1,8 @@
-package main
+package information
 
 import (
 	"bufio"
+	"creditcard/internal/utils"
 	"fmt"
 	"os"
 	"strings"
@@ -17,7 +18,7 @@ type Issuer struct {
 	Prefix string
 }
 
-func informationCommand(args []string) {
+func InformationCommand(args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Missing required arguments")
 		os.Exit(1)
@@ -55,8 +56,8 @@ func informationCommand(args []string) {
 		os.Exit(1)
 	}
 
-	brands := loadBrands(brandsFile)
-	issuers := loadIssuers(issuersFile)
+	brands := LoadBrands(brandsFile)
+	issuers := LoadIssuers(issuersFile)
 
 	for i, number := range numbers {
 		printCardInformation(number, brands, issuers)
@@ -79,7 +80,7 @@ func readFromStdin() []string {
 	return numbers
 }
 
-func loadBrands(filename string) []Brand {
+func LoadBrands(filename string) []Brand {
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error opening brands file: %v\n", err)
@@ -109,7 +110,7 @@ func loadBrands(filename string) []Brand {
 	return brands
 }
 
-func loadIssuers(filename string) []Issuer {
+func LoadIssuers(filename string) []Issuer {
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error opening issuers file: %v\n", err)
@@ -144,7 +145,7 @@ func printCardInformation(number string, brands []Brand, issuers []Issuer) {
 
 	fmt.Println(number)
 
-	valid := LuhnCheck(number)
+	valid := utils.LuhnCheck(number)
 	if valid {
 		fmt.Println("Correct: yes")
 	} else {

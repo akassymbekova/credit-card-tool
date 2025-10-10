@@ -1,6 +1,7 @@
-package main
+package generate
 
 import (
+	"creditcard/internal/utils"
 	"fmt"
 	"math/rand"
 	"os"
@@ -8,7 +9,7 @@ import (
 	"time"
 )
 
-func generateCommand(args []string) {
+func GenerateCommand(args []string) {
 	if len(args) == 0 {
 		os.Exit(1)
 	}
@@ -96,7 +97,7 @@ func generateValidNumbers(pattern string) []string {
 			number = strings.Replace(number, "*", string(replacement[j]), 1)
 		}
 
-		if LuhnCheck(number) {
+		if utils.LuhnCheck(number) {
 			validNumbers = append(validNumbers, number)
 		}
 	}

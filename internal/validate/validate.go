@@ -1,13 +1,14 @@
-package main
+package validate
 
 import (
 	"bufio"
+	"creditcard/internal/utils"
 	"fmt"
 	"os"
 	"strings"
 )
 
-func validateCommand(args []string) {
+func ValidateCommand(args []string) {
 	if len(args) > 0 && args[0] == "--stdin" {
 		validateFromStdin()
 		return
@@ -115,7 +116,7 @@ func validateNumbers(numbers []string) {
 			continue
 		}
 
-		if LuhnCheck(number) {
+		if utils.LuhnCheck(number) {
 			fmt.Println("OK")
 		} else {
 			fmt.Fprintln(os.Stderr, "INCORRECT")
