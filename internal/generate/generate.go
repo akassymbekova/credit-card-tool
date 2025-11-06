@@ -11,6 +11,8 @@ import (
 
 func GenerateCommand(args []string) {
 	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: No pattern provided")
+		fmt.Fprintln(os.Stderr, "Usage: generate <pattern> or generate --pick <pattern>")
 		os.Exit(1)
 	}
 
@@ -29,13 +31,15 @@ func GenerateCommand(args []string) {
 
 	pattern = strings.ReplaceAll(pattern, " ", "")
 
-	if !isValidPattern(pattern) {
+	if err := isValidPattern(pattern); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
 	validNumbers := generateValidNumbers(pattern)
 
 	if len(validNumbers) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: No valid card numbers found for this pattern")
 		os.Exit(1)
 	}
 
@@ -50,7 +54,7 @@ func GenerateCommand(args []string) {
 	}
 }
 
-func isValidPattern(pattern string) bool {
+func isValidPattern(pattern string) error {
 	asteriskCount := 0
 	firstAsteriskIndex := -1
 
@@ -61,23 +65,27 @@ func isValidPattern(pattern string) bool {
 				firstAsteriskIndex = i
 			}
 		} else if ch < '0' || ch > '9' {
-			return false
+			return fmt.Errorf("Error: Pattern contains invalid character '%c' (only digits and asterisks allowed)", ch)
 		}
 	}
 
-	if asteriskCount < 1 || asteriskCount > 4 {
-		return false
+	if asteriskCount < 1 {
+		return fmt.Errorf("Error: Pattern must contain at least one asterisk (*)")
+	}
+
+	if asteriskCount > 4 {
+		return fmt.Errorf("Error: Pattern cannot contain more than 4 asterisks")
 	}
 
 	if firstAsteriskIndex+asteriskCount != len(pattern) {
-		return false
+		return fmt.Errorf("Error: Asterisks must be at the end of the pattern")
 	}
 
 	if len(pattern) < 13 {
-		return false
+		return fmt.Errorf("Error: Pattern must be at least 13 characters long")
 	}
 
-	return true
+	return nil
 }
 
 func generateValidNumbers(pattern string) []string {

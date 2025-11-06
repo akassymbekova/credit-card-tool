@@ -12,6 +12,7 @@ import (
 
 func IssueCommand(args []string) {
 	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: no arguments provided")
 		os.Exit(1)
 	}
 
@@ -32,7 +33,20 @@ func IssueCommand(args []string) {
 		}
 	}
 
-	if brandsFile == "" || issuersFile == "" || brandName == "" || issuerName == "" {
+	if brandsFile == "" {
+		fmt.Fprintln(os.Stderr, "Error: missing --brands argument")
+		os.Exit(1)
+	}
+	if issuersFile == "" {
+		fmt.Fprintln(os.Stderr, "Error: missing --issuers argument")
+		os.Exit(1)
+	}
+	if brandName == "" {
+		fmt.Fprintln(os.Stderr, "Error: missing --brand argument")
+		os.Exit(1)
+	}
+	if issuerName == "" {
+		fmt.Fprintln(os.Stderr, "Error: missing --issuer argument")
 		os.Exit(1)
 	}
 
@@ -40,14 +54,20 @@ func IssueCommand(args []string) {
 	issuers := information.LoadIssuers(issuersFile)
 
 	brandPrefix := findBrandPrefix(brandName, brands)
-	issuerPrefix := findIssuerPrefix(issuerName, issuers)
+	if brandPrefix == "" {
+		fmt.Fprintln(os.Stderr, "Error: brand not found")
+		os.Exit(1)
+	}
 
-	if brandPrefix == "" || issuerPrefix == "" {
+	issuerPrefix := findIssuerPrefix(issuerName, issuers)
+	if issuerPrefix == "" {
+		fmt.Fprintln(os.Stderr, "Error: issuer not found")
 		os.Exit(1)
 	}
 
 	cardNumber := generateValidCardNumber(brandPrefix, issuerPrefix)
 	if cardNumber == "" {
+		fmt.Fprintln(os.Stderr, "Error: cannot generate valid card number")
 		os.Exit(1)
 	}
 
@@ -81,7 +101,7 @@ func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
 		}
 
 		if len(fullPrefix) > 15 {
-			fullPrefix = fullPrefix[:15]
+			return ""
 		}
 
 		randomLength := 15 - len(fullPrefix)
