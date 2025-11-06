@@ -55,7 +55,7 @@ func IssueCommand(args []string) {
 
 	brandPrefix := findBrandPrefix(brandName, brands)
 	if brandPrefix == "" {
-		fmt.Fprintln(os.Stderr, "Error: brand not found")
+		fmt.Fprintln(os.Stderr, "Error: brand not found or there is issue with files")
 		os.Exit(1)
 	}
 
