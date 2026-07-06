@@ -1,5 +1,9 @@
 # Credit Card Tool Project
 
+[![Go Version](https://img.shields.io/github/go-mod/go-version/akassymbekova/credit-card-tool)](https://golang.org)
+[![CI](https://github.com/akassymbekova/credit-card-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/akassymbekova/credit-card-tool/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A Go-based project for managing credit card operations. This application provides functionality for validating credit card numbers, generating new credit cards, retrieving information about credit cards, and issuing new cards.
 
 ## Features
@@ -51,9 +55,9 @@ A Go-based project for managing credit card operations. This application provide
     Correct: yes
     Card Brand: VISA
     Card Issuer: Kaspi Gold
-#### 4. ISsue command provides details about the card based on data:
+#### 4. Issue command provides details about the card based on data:
 
-Requirements:
+ Requirements:
 - Pick a random number for the specified brand and issuer.
 - Exit with status 1 if there is any error.
 
@@ -61,7 +65,27 @@ Requirements:
 ### Output:
     4400430180300003
 
-Game Rules
+4. Project Structure
+
+credit-card-tool/
+├── internal/
+│   ├── generate/
+│   ├── information/
+│   ├── issue/
+│   ├── utils/
+│   └── validate/
+├── txt/
+│   ├── brands.txt
+│   └── issuers.txt
+├── go.mod
+├── go.sum
+├── main.go
+├── .golangci.yml          (linter config)
+├── .pre-commit-config.yaml
+├── LICENSE
+└── README.md
+
+5. Game Rules
 - The card management system follows basic rules:
 
 - Validate: A card number is valid if it passes the Luhn algorithm and has the correct format.
@@ -72,10 +96,7 @@ Game Rules
 
 - Issue: Issues a brand-new card with randomly generated data.
 
-## Implementation Notes
+6. Author
 
-- The project is written in Go and uses basic I/O functions to handle user input and display results.
-
-- It uses simple validation techniques, including the Luhn algorithm for credit card validation.
-
-- The project structure is designed for easy extension with additional features like user management or integration with external payment systems.
+GitHub: @akassymbekova
+Project Link: credit-card-tool

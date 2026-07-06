@@ -1,3 +1,4 @@
+// Package information implements the information command.
 package information
 
 import (
@@ -8,16 +9,19 @@ import (
 	"strings"
 )
 
+// Brand represents a card brand with its prefix.
 type Brand struct {
 	Name   string
 	Prefix string
 }
 
+// Issuer represents a card issuer with its prefix.
 type Issuer struct {
 	Name   string
 	Prefix string
 }
 
+// InformationCommand processes the information command.
 func InformationCommand(args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: Missing required arguments")
@@ -30,14 +34,16 @@ func InformationCommand(args []string) {
 	var numbers []string
 
 	for i := 0; i < len(args); i++ {
-		if strings.HasPrefix(args[i], "--brands=") {
-			brandsFile = strings.TrimPrefix(args[i], "--brands=")
-		} else if strings.HasPrefix(args[i], "--issuers=") {
-			issuersFile = strings.TrimPrefix(args[i], "--issuers=")
-		} else if args[i] == "--stdin" {
+		arg := args[i]
+		switch {
+		case strings.HasPrefix(arg, "--brands="):
+			brandsFile = strings.TrimPrefix(arg, "--brands=")
+		case strings.HasPrefix(arg, "--issuers="):
+			issuersFile = strings.TrimPrefix(arg, "--issuers=")
+		case arg == "--stdin":
 			useStdin = true
-		} else {
-			numbers = append(numbers, args[i])
+		default:
+			numbers = append(numbers, arg)
 		}
 	}
 
@@ -80,13 +86,18 @@ func readFromStdin() []string {
 	return numbers
 }
 
+// LoadBrands reads brands from a file.
 func LoadBrands(filename string) []Brand {
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error opening brands file: %v\n", err)
 		os.Exit(1)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error closing brands file: %v\n", err)
+		}
+	}()
 
 	var brands []Brand
 	scanner := bufio.NewScanner(file)
@@ -110,13 +121,18 @@ func LoadBrands(filename string) []Brand {
 	return brands
 }
 
+// LoadIssuers reads issuers from a file.
 func LoadIssuers(filename string) []Issuer {
 	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error opening issuers file: %v\n", err)
 		os.Exit(1)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error closing issuers file: %v\n", err)
+		}
+	}()
 
 	var issuers []Issuer
 	scanner := bufio.NewScanner(file)
@@ -146,15 +162,14 @@ func printCardInformation(number string, brands []Brand, issuers []Issuer) {
 	fmt.Println(number)
 
 	valid := utils.LuhnCheck(number)
-	if valid {
-		fmt.Println("Correct: yes")
-	} else {
+	if !valid {
 		fmt.Println("Correct: no")
 		fmt.Println("Card Brand: -")
 		fmt.Println("Card Issuer: -")
-		fmt.Println()
 		return
 	}
+
+	fmt.Println("Correct: yes")
 
 	brand := findBrand(number, brands)
 	if brand != "" {

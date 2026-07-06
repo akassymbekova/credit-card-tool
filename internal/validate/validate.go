@@ -1,3 +1,4 @@
+// Package validate implements the validate command.
 package validate
 
 import (
@@ -8,6 +9,7 @@ import (
 	"strings"
 )
 
+// ValidateCommand processes the validate command.
 func ValidateCommand(args []string) {
 	if len(args) > 0 && args[0] == "--stdin" {
 		validateFromStdin()
@@ -27,7 +29,6 @@ func validateFromStdin() {
 
 	for scanner.Scan() {
 		line := scanner.Text()
-
 		lineNumbers := strings.Fields(line)
 		numbers = append(numbers, lineNumbers...)
 	}
@@ -45,29 +46,24 @@ func validateFromStdin() {
 	validateNumbers(numbers)
 }
 
+// hasValidBrandPrefix checks if the number starts with a known brand prefix.
 func hasValidBrandPrefix(number string) bool {
 	if len(number) < 2 {
 		return false
 	}
 
-	if strings.HasPrefix(number, "4") && (len(number) == 13 || len(number) == 16) {
+	switch {
+	case strings.HasPrefix(number, "4"):
+		return len(number) == 13 || len(number) == 16
+	case len(number) == 16 && strings.HasPrefix(number, "5"):
+		// MasterCard: 51-55
+		second := number[1]
+		return second >= '1' && second <= '5'
+	case len(number) == 15 && (strings.HasPrefix(number, "34") || strings.HasPrefix(number, "37")):
 		return true
+	default:
+		return false
 	}
-
-	if len(number) == 16 {
-		if strings.HasPrefix(number, "51") || strings.HasPrefix(number, "52") ||
-			strings.HasPrefix(number, "53") || strings.HasPrefix(number, "54") ||
-			strings.HasPrefix(number, "55") {
-			return true
-		}
-	}
-
-	if len(number) == 15 {
-		if strings.HasPrefix(number, "34") || strings.HasPrefix(number, "37") {
-			return true
-		}
-	}
-	return false
 }
 
 func validateNumbers(numbers []string) {

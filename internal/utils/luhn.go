@@ -1,5 +1,7 @@
+// Package utils provides common utilities for credit card operations.
 package utils
 
+// LuhnCheck validates a card number using the Luhn algorithm.
 func LuhnCheck(number string) bool {
 	sum := 0
 	isSecond := false
@@ -8,9 +10,9 @@ func LuhnCheck(number string) bool {
 		digit := int(number[i] - '0')
 
 		if isSecond {
-			digit = digit * 2
+			digit *= 2
 			if digit > 9 {
-				digit = digit - 9
+				digit -= 9
 			}
 		}
 

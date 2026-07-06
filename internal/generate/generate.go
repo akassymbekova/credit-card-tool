@@ -1,3 +1,4 @@
+// Package generate implements the generate command.
 package generate
 
 import (
@@ -9,6 +10,7 @@ import (
 	"time"
 )
 
+// GenerateCommand processes the generate command.
 func GenerateCommand(args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: No pattern provided")
@@ -44,8 +46,9 @@ func GenerateCommand(args []string) {
 	}
 
 	if pickMode {
-		rand.Seed(time.Now().UnixNano())
-		randomIndex := rand.Intn(len(validNumbers))
+		// Используем локальный генератор вместо глобального rand.Seed
+		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+		randomIndex := rng.Intn(len(validNumbers))
 		fmt.Println(validNumbers[randomIndex])
 	} else {
 		for _, number := range validNumbers {

@@ -1,3 +1,4 @@
+// Package main is the entry point for the credit card tool.
 package main
 
 import (
@@ -6,13 +7,10 @@ import (
 	"creditcard/internal/issue"
 	"creditcard/internal/validate"
 	"fmt"
-	"math/rand"
 	"os"
-	"time"
 )
 
 func main() {
-	rand.Seed(time.Now().UnixNano())
 	if len(os.Args) < 2 {
 		fmt.Println("Usage: creditcard <command> [arguments]")
 		fmt.Println("Commands: validate, generate, information, issue")

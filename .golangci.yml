@@ -1,0 +1,38 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - gofmt
+    - goimports
+    - govet
+    - staticcheck
+    - errcheck
+    - unused
+    - gosimple
+    - ineffassign
+    - typecheck
+    - misspell
+    - gosec
+    - revive
+    - gocritic
+
+linters-settings:
+  govet:
+    check-shadowing: true
+  gofmt:
+    simplify: true
+  goimports:
+    local-prefixes: github.com/akassymbekova/credit-card-tool
+  misspell:
+    locale: US
+
+issues:
+  exclude-rules:
+    - linters: [revive]
+      text: "stutters"
+    - linters: [gosec]
+      text: "G404"
+    - linters: [gosec]
+      text: "G304"

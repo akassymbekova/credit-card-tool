@@ -8,8 +8,10 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
+// IssueCommand processes the issue command.
 func IssueCommand(args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Error: no arguments provided")
@@ -22,14 +24,16 @@ func IssueCommand(args []string) {
 	issuerName := ""
 
 	for i := 0; i < len(args); i++ {
-		if strings.HasPrefix(args[i], "--brands=") {
-			brandsFile = strings.TrimPrefix(args[i], "--brands=")
-		} else if strings.HasPrefix(args[i], "--issuers=") {
-			issuersFile = strings.TrimPrefix(args[i], "--issuers=")
-		} else if strings.HasPrefix(args[i], "--brand=") {
-			brandName = strings.TrimPrefix(args[i], "--brand=")
-		} else if strings.HasPrefix(args[i], "--issuer=") {
-			issuerName = strings.TrimPrefix(args[i], "--issuer=")
+		arg := args[i]
+		switch {
+		case strings.HasPrefix(arg, "--brands="):
+			brandsFile = strings.TrimPrefix(arg, "--brands=")
+		case strings.HasPrefix(arg, "--issuers="):
+			issuersFile = strings.TrimPrefix(arg, "--issuers=")
+		case strings.HasPrefix(arg, "--brand="):
+			brandName = strings.TrimPrefix(arg, "--brand=")
+		case strings.HasPrefix(arg, "--issuer="):
+			issuerName = strings.TrimPrefix(arg, "--issuer=")
 		}
 	}
 
@@ -93,6 +97,9 @@ func findIssuerPrefix(issuerName string, issuers []information.Issuer) string {
 }
 
 func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
+	// Используем локальный генератор
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+
 	for attempt := 0; attempt < 1000; attempt++ {
 		fullPrefix := issuerPrefix
 
@@ -109,12 +116,12 @@ func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
 			randomLength = 0
 		}
 
-		randomDigits := generateRandomDigits(randomLength)
+		randomDigits := generateRandomDigits(rng, randomLength)
 		numberWithoutCheck := fullPrefix + randomDigits
 
 		if len(numberWithoutCheck) < 15 {
 			paddingNeeded := 15 - len(numberWithoutCheck)
-			numberWithoutCheck += generateRandomDigits(paddingNeeded)
+			numberWithoutCheck += generateRandomDigits(rng, paddingNeeded)
 		}
 
 		checkDigit := calculateLuhnCheckDigit(numberWithoutCheck)
@@ -128,14 +135,14 @@ func generateValidCardNumber(brandPrefix, issuerPrefix string) string {
 	return ""
 }
 
-func generateRandomDigits(length int) string {
+func generateRandomDigits(rng *rand.Rand, length int) string {
 	if length <= 0 {
 		return ""
 	}
 
 	digits := make([]byte, length)
 	for i := 0; i < length; i++ {
-		digits[i] = byte(rand.Intn(10)) + '0'
+		digits[i] = byte(rng.Intn(10)) + '0'
 	}
 	return string(digits)
 }
@@ -149,9 +156,9 @@ func calculateLuhnCheckDigit(number string) string {
 		digit := int(tempNumber[i] - '0')
 
 		if isSecond {
-			digit = digit * 2
+			digit *= 2
 			if digit > 9 {
-				digit = digit - 9
+				digit -= 9
 			}
 		}
 
