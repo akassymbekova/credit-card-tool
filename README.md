@@ -65,38 +65,68 @@ A Go-based project for managing credit card operations. This application provide
 ### Output:
     4400430180300003
 
-4. Project Structure
-
+## Project Structure
+ 
+```
 credit-card-tool/
 ├── internal/
-│   ├── generate/
-│   ├── information/
-│   ├── issue/
-│   ├── utils/
-│   └── validate/
+│   ├── generate/       # Card number generation logic
+│   ├── information/    # Brand/issuer lookup logic
+│   ├── issue/          # Card issuance logic
+│   ├── utils/          # Shared helpers (Luhn algorithm, formatting, etc.)
+│   └── validate/       # Card number validation logic
 ├── txt/
-│   ├── brands.txt
-│   └── issuers.txt
+│   ├── brands.txt      # Brand number-range definitions
+│   └── issuers.txt     # Issuer number-range definitions
 ├── go.mod
 ├── go.sum
 ├── main.go
-├── .golangci.yml          (linter config)
+├── .golangci.yml           # Linter configuration
 ├── .pre-commit-config.yaml
 ├── LICENSE
 └── README.md
-
-5. Game Rules
-- The card management system follows basic rules:
-
-- Validate: A card number is valid if it passes the Luhn algorithm and has the correct format.
-
-- Generate: New credit card numbers are generated randomly within valid ranges for various card types (e.g., VISA, MasterCard).
-
-- Information: Information like card type, expiry date, and balance is returned.
-
-- Issue: Issues a brand-new card with randomly generated data.
-
-6. Author
-
-GitHub: @akassymbekova
-Project Link: credit-card-tool
+```
+ 
+## Data Files
+ 
+The `information` and `issue` commands rely on two reference files:
+ 
+- **`brands.txt`** — maps number prefixes/ranges to card brands (e.g. VISA, MasterCard).
+- **`issuers.txt`** — maps number prefixes/ranges to card issuers (e.g. Kaspi Gold).
+Pass their paths explicitly via `--brands` and `--issuers` flags.
+ 
+## Business Rules
+ 
+- **Validate:** A card number is considered valid if it passes the Luhn algorithm **and** matches the expected length/format for its brand.
+- **Generate:** New numbers are produced only within valid ranges for the relevant card type, and each generated number passes the Luhn check.
+- **Information:** Returns brand, issuer, and validity status for a given number.
+- **Issue:** Produces a brand-new, Luhn-valid number for the specified brand and issuer combination.
+## Development
+ 
+Install dependencies and run checks locally:
+ 
+```bash
+go mod tidy
+go build -o creditcard .
+go vet ./...
+golangci-lint run
+```
+ 
+Pre-commit hooks are configured in `.pre-commit-config.yaml`:
+ 
+```bash
+pre-commit install
+pre-commit run --all-files
+```
+ 
+CI runs automatically on push/PR via GitHub Actions (see badge above).
+ 
+## License
+ 
+This project is licensed under the [MIT License](LICENSE).
+ 
+## Author
+ 
+**Akerke Kassymbekova**
+GitHub: [@akassymbekova](https://github.com/akassymbekova)
+Project: [credit-card-tool](https://github.com/akassymbekova/credit-card-tool)
